@@ -21,6 +21,8 @@ public class PlayerController : MonoBehaviour
     private float footstepTimer;
     private bool nextFootIsLeft = true;
 
+    private bool controlsEnabled = true;
+
     [SerializeField] private Transform groundCheck;
     [SerializeField] private LayerMask groundLayer;
 
@@ -38,6 +40,27 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        // Keep the ground state updated
+        isGrounded = Physics2D.OverlapCircle(
+            groundCheck.position,
+            0.2f,
+            groundLayer
+        );
+
+        // Prevent player input during the introduction
+        if (!controlsEnabled)
+        {
+            moveInput = 0f;
+            footstepTimer = 0f;
+
+            rb.velocity = new Vector2(0f, rb.velocity.y);
+
+            animator.SetFloat("Speed", 0f);
+            animator.SetBool("IsJumping", !isGrounded);
+
+            return;
+        }
+
         // Handle player movement, jumping and footsteps
         HandleMovement();
         HandleJump();
@@ -58,16 +81,6 @@ public class PlayerController : MonoBehaviour
 
     private void HandleJump()
     {
-        // Check if the player is touching the ground
-        isGrounded = Physics2D.OverlapCircle(
-            groundCheck.position,
-            0.2f,
-            groundLayer
-        );
-
-        // Update the Animator jumping state
-        animator.SetBool("IsJumping", !isGrounded);
-
         // Perform jump if Space key is pressed and character is grounded
         if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
         {
@@ -107,6 +120,27 @@ public class PlayerController : MonoBehaviour
 
             nextFootIsLeft = !nextFootIsLeft;
             footstepTimer = footstepInterval;
+        }
+    }
+
+    public void SetControlsEnabled(bool enabled)
+    {
+        controlsEnabled = enabled;
+
+        if (!enabled)
+        {
+            moveInput = 0f;
+            footstepTimer = 0f;
+
+            if (rb != null)
+            {
+                rb.velocity = new Vector2(0f, rb.velocity.y);
+            }
+
+            if (animator != null)
+            {
+                animator.SetFloat("Speed", 0f);
+            }
         }
     }
 }

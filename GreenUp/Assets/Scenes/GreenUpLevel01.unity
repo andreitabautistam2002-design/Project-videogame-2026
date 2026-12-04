@@ -877,6 +877,7 @@ GameObject:
   - component: {fileID: 504546520}
   - component: {fileID: 504546519}
   - component: {fileID: 504546518}
+  - component: {fileID: 504546521}
   m_Layer: 0
   m_Name: PipeLeaking01
   m_TagString: Untagged
@@ -1013,6 +1014,21 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &504546521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 504546516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e73ed597c82ca2449d48e1160be5502, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  pulseSpeed: 2
+  minBrightness: 0.8
+  maxBrightness: 1
 --- !u!1 &507789480
 GameObject:
   m_ObjectHideFlags: 0
@@ -1026,6 +1042,7 @@ GameObject:
   - component: {fileID: 507789483}
   - component: {fileID: 507789482}
   - component: {fileID: 507789485}
+  - component: {fileID: 507789486}
   m_Layer: 0
   m_Name: ContainerPaper
   m_TagString: Untagged
@@ -1257,6 +1274,21 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &507789486
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 507789480}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e73ed597c82ca2449d48e1160be5502, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  pulseSpeed: 2
+  minBrightness: 0.8
+  maxBrightness: 1
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -1939,6 +1971,7 @@ GameObject:
   - component: {fileID: 924904998}
   - component: {fileID: 924904997}
   - component: {fileID: 924904996}
+  - component: {fileID: 924904999}
   m_Layer: 0
   m_Name: PlantSprount
   m_TagString: Untagged
@@ -2021,7 +2054,7 @@ MonoBehaviour:
   requiredSoilType: Urban Soil
   isPlanted: 0
   growthScale: 1.25
-  growthDuration: 0.8
+  growthDuration: 0.75
   plantingAudio: {fileID: 0}
   successPlantSound: {fileID: 0}
   growthSound: {fileID: 8300000, guid: dd78eb04c9e10e5478eff4039e78bda5, type: 3}
@@ -2078,6 +2111,21 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &924904999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 924904994}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e73ed597c82ca2449d48e1160be5502, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  pulseSpeed: 2
+  minBrightness: 0.75
+  maxBrightness: 1
 --- !u!1 &932149284
 GameObject:
   m_ObjectHideFlags: 0
@@ -2792,6 +2840,7 @@ GameObject:
   - component: {fileID: 1590929085}
   - component: {fileID: 1590929084}
   - component: {fileID: 1590929087}
+  - component: {fileID: 1590929088}
   m_Layer: 0
   m_Name: ContainerPlastic
   m_TagString: Untagged
@@ -3023,6 +3072,21 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!114 &1590929088
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1590929082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e73ed597c82ca2449d48e1160be5502, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  pulseSpeed: 2
+  minBrightness: 0.8
+  maxBrightness: 1
 --- !u!1 &1793537756
 GameObject:
   m_ObjectHideFlags: 0

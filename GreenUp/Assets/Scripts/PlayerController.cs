@@ -1,150 +1,94 @@
-
 using UnityEngine;
 
+/// <summary>
+/// Manages 2D horizontal movement and accessible jump mechanics for the player character.
+/// </summary>
+[RequireComponent(typeof(Rigidbody2D))]
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement Settings")]
-    [SerializeField] private float moveSpeed = 5f;
-    [SerializeField] private float jumpForce = 7f;
+    [Tooltip("Horizontal movement speed in units per second.")]
+    [SerializeField] private float moveSpeed = 6f;
 
-    [Header("Audio Settings")]
-    [SerializeField] private AudioSource audioSource;
-    [SerializeField] private AudioClip jumpSound;
-    [SerializeField] private AudioClip leftFootstepSound;
-    [SerializeField] private AudioClip rightFootstepSound;
-    [SerializeField] private float footstepInterval = 0.20f;
+    [Tooltip("Vertical impulse force applied when jumping. Set to 11+ to reach elevated platforms.")]
+    [SerializeField] private float jumpForce = 11.5f;
 
-    [Header("Ground Check")]
+    [Header("Ground Detection")]
+    [Tooltip("Transform positioned at the player's feet to verify ground contact.")]
     [SerializeField] private Transform groundCheck;
+
+    [Tooltip("Radius of the ground overlap detection circle.")]
+    [SerializeField] private float groundCheckRadius = 0.25f;
+
+    [Tooltip("LayerMask defining walkable ground and platform surfaces.")]
     [SerializeField] private LayerMask groundLayer;
 
     private Rigidbody2D rb;
-    private Animator animator;
     private bool isGrounded;
-    private float moveInput;
-    private float footstepTimer;
-    private bool nextFootIsLeft = true;
 
-    // Allows the IntroductionManager to enable or disable player controls.
-    private bool controlsEnabled = true;
-
+    /// <summary>
+    /// Initializes the Rigidbody2D reference and validates required Inspector assignments.
+    /// </summary>
     private void Start()
     {
-        // Initialize required components
         rb = GetComponent<Rigidbody2D>();
-        animator = GetComponent<Animator>();
 
-        if (audioSource == null)
+        if (groundCheck == null)
         {
-            audioSource = GetComponent<AudioSource>();
+            Debug.LogError("PlayerController: GroundCheck Transform is not assigned in the Inspector.");
         }
     }
 
+    /// <summary>
+    /// Processes player movement and jump input every frame.
+    /// </summary>
     private void Update()
     {
-        // Stop player input while the introduction is displayed.
-        if (!controlsEnabled)
-        {
-            rb.velocity = new Vector2(0f, rb.velocity.y);
-            animator.SetFloat("Speed", 0f);
-            footstepTimer = 0f;
-            return;
-        }
-
-        // Handle player movement, jumping and footsteps
         HandleMovement();
         HandleJump();
-        HandleFootsteps();
     }
 
+    /// <summary>
+    /// Moves the player horizontally using A/D or Left/Right arrow keys.
+    /// </summary>
     private void HandleMovement()
     {
-        // Read horizontal movement input
-        moveInput = Input.GetAxis("Horizontal");
+        float moveInput = Input.GetAxisRaw("Horizontal");
+        rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
 
-        rb.velocity = new Vector2(
-            moveInput * moveSpeed,
-            rb.velocity.y
-        );
-
-        animator.SetFloat(
-            "Speed",
-            Mathf.Abs(moveInput)
-        );
+        // Flip sprite direction based on horizontal input
+        if (moveInput > 0.01f)
+            transform.localScale = new Vector3(Mathf.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
+        else if (moveInput < -0.01f)
+            transform.localScale = new Vector3(-Mathf.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
     }
 
+    /// <summary>
+    /// Executes a jump when grounded using accessible alternative keys (Space or W).
+    /// </summary>
     private void HandleJump()
     {
-        // Check if the player is touching the ground
-        isGrounded = Physics2D.OverlapCircle(
-            groundCheck.position,
-            0.2f,
-            groundLayer
-        );
+        if (groundCheck == null) return;
 
-        animator.SetBool(
-            "IsJumping",
-            !isGrounded
-        );
+        isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
 
-        // Space or W can be used to jump
-        bool jumpPressed =
-            Input.GetKeyDown(KeyCode.Space)
-            || Input.GetKeyDown(KeyCode.W);
+        bool jumpPressed = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow);
 
         if (jumpPressed && isGrounded)
         {
-            rb.velocity = new Vector2(
-                rb.velocity.x,
-                jumpForce
-            );
-
-            if (audioSource != null && jumpSound != null)
-            {
-                audioSource.PlayOneShot(jumpSound);
-            }
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
         }
     }
 
-    private void HandleFootsteps()
+    /// <summary>
+    /// Visualizes the ground detection radius in the Unity Scene editor.
+    /// </summary>
+    private void OnDrawGizmosSelected()
     {
-        if (!isGrounded || Mathf.Abs(moveInput) < 0.1f)
+        if (groundCheck != null)
         {
-            footstepTimer = 0f;
-            return;
-        }
-
-        footstepTimer -= Time.deltaTime;
-
-        if (footstepTimer <= 0f)
-        {
-            AudioClip footstep = nextFootIsLeft
-                ? leftFootstepSound
-                : rightFootstepSound;
-
-            if (audioSource != null && footstep != null)
-            {
-                audioSource.PlayOneShot(
-                    footstep,
-                    1.5f
-                );
-            }
-
-            nextFootIsLeft = !nextFootIsLeft;
-            footstepTimer = footstepInterval;
-        }
-    }
-
-    // Called by IntroductionManager to control player input.
-    public void SetControlsEnabled(bool enabled)
-    {
-        controlsEnabled = enabled;
-
-        if (!enabled && rb != null)
-        {
-            rb.velocity = new Vector2(0f, rb.velocity.y);
-            animator.SetFloat("Speed", 0f);
-            footstepTimer = 0f;
+            Gizmos.color = Color.green;
+            Gizmos.DrawWireSphere(groundCheck.position, groundCheckRadius);
         }
     }
 }

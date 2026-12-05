@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
@@ -13,6 +14,10 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private AudioClip rightFootstepSound;
     [SerializeField] private float footstepInterval = 0.20f;
 
+    [Header("Ground Check")]
+    [SerializeField] private Transform groundCheck;
+    [SerializeField] private LayerMask groundLayer;
+
     private Rigidbody2D rb;
     private Animator animator;
     private bool isGrounded;
@@ -20,8 +25,8 @@ public class PlayerController : MonoBehaviour
     private float footstepTimer;
     private bool nextFootIsLeft = true;
 
-    [SerializeField] private Transform groundCheck;
-    [SerializeField] private LayerMask groundLayer;
+    // Allows the IntroductionManager to enable or disable player controls.
+    private bool controlsEnabled = true;
 
     private void Start()
     {
@@ -37,6 +42,15 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        // Stop player input while the introduction is displayed.
+        if (!controlsEnabled)
+        {
+            rb.velocity = new Vector2(0f, rb.velocity.y);
+            animator.SetFloat("Speed", 0f);
+            footstepTimer = 0f;
+            return;
+        }
+
         // Handle player movement, jumping and footsteps
         HandleMovement();
         HandleJump();
@@ -73,7 +87,6 @@ public class PlayerController : MonoBehaviour
             !isGrounded
         );
 
-        // Accessible alternative input:
         // Space or W can be used to jump
         bool jumpPressed =
             Input.GetKeyDown(KeyCode.Space)
@@ -119,6 +132,19 @@ public class PlayerController : MonoBehaviour
 
             nextFootIsLeft = !nextFootIsLeft;
             footstepTimer = footstepInterval;
+        }
+    }
+
+    // Called by IntroductionManager to control player input.
+    public void SetControlsEnabled(bool enabled)
+    {
+        controlsEnabled = enabled;
+
+        if (!enabled && rb != null)
+        {
+            rb.velocity = new Vector2(0f, rb.velocity.y);
+            animator.SetFloat("Speed", 0f);
+            footstepTimer = 0f;
         }
     }
 }

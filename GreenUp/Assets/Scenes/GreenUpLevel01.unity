@@ -716,7 +716,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   moveSpeed: 5
-  jumpForce: 11.5
+  jumpForce: 9
   jumpKey: 32
   alternativeJumpKey: 119
   secondAlternativeJumpKey: 273
@@ -2295,7 +2295,7 @@ GameObject:
   - component: {fileID: 1005233180}
   - component: {fileID: 1005233179}
   - component: {fileID: 1005233181}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: MovingPlatform
   m_TagString: Untagged
   m_Icon: {fileID: 0}

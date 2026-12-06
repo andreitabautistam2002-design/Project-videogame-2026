@@ -15,6 +15,12 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Vertical speed applied when jumping. Use about 11 or more to reach raised platforms.")]
     [SerializeField] private float jumpForce = 11.5f;
 
+    [Header("Movement Keys (can be remapped)")]
+    [SerializeField] private KeyCode moveLeftKey = KeyCode.A;
+    [SerializeField] private KeyCode alternativeMoveLeftKey = KeyCode.LeftArrow;
+    [SerializeField] private KeyCode moveRightKey = KeyCode.D;
+    [SerializeField] private KeyCode alternativeMoveRightKey = KeyCode.RightArrow;
+
     [Header("Jump Keys (can be remapped)")]
     [SerializeField] private KeyCode jumpKey = KeyCode.Space;
     [SerializeField] private KeyCode alternativeJumpKey = KeyCode.W;
@@ -95,10 +101,23 @@ public class PlayerController : MonoBehaviour
         isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
     }
 
-    /// <summary>Moves the player with A/D or the arrow keys and flips the sprite to face the direction.</summary>
+    /// <summary>Moves the player with the configured left/right keys (A/D and arrows by default) and flips the sprite.</summary>
     private void HandleMovement()
     {
-        moveInput = Input.GetAxisRaw("Horizontal");
+        // Movement keys come from the Inspector so they can be remapped.
+        bool leftPressed = Input.GetKey(moveLeftKey) || Input.GetKey(alternativeMoveLeftKey);
+        bool rightPressed = Input.GetKey(moveRightKey) || Input.GetKey(alternativeMoveRightKey);
+
+        moveInput = 0f;
+
+        if (rightPressed && !leftPressed)
+        {
+            moveInput = 1f;
+        }
+        else if (leftPressed && !rightPressed)
+        {
+            moveInput = -1f;
+        }
 
         // Rigidbody2D.velocity is used because the project runs on Unity 2022.3.
         rb.velocity = new Vector2(moveInput * moveSpeed, rb.velocity.y);

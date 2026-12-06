@@ -650,7 +650,7 @@ CapsuleCollider2D:
   m_GameObject: {fileID: 484354823}
   m_Enabled: 1
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 6e4750f6f90a86142bc23b2fe788d956, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -692,7 +692,7 @@ Rigidbody2D:
   m_LinearDrag: 0
   m_AngularDrag: 0.05
   m_GravityScale: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 6e4750f6f90a86142bc23b2fe788d956, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -717,6 +717,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveSpeed: 5
   jumpForce: 9
+  moveLeftKey: 97
+  alternativeMoveLeftKey: 276
+  moveRightKey: 100
+  alternativeMoveRightKey: 275
   jumpKey: 32
   alternativeJumpKey: 119
   secondAlternativeJumpKey: 273
@@ -742,6 +746,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cb26b4658a7e6ed48aa299f68a943ef2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  interactKey: 101
+  alternativeInteractKey: 13
   feedbackText: {fileID: 1017851525}
 --- !u!95 &484354830
 Animator:

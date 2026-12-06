@@ -3,7 +3,8 @@ using TMPro;
 
 /// <summary>
 /// Lets the player interact with nearby objects (waste bins, pipes and planting spots)
-/// by pressing E or Enter, and shows feedback messages on screen.
+/// by pressing the interact key (E or Enter by default, remappable in the Inspector),
+/// and shows feedback messages on screen.
 /// </summary>
 public class PlayerInteraction : MonoBehaviour
 {
@@ -13,6 +14,10 @@ public class PlayerInteraction : MonoBehaviour
 
     // Current step of the pipe repair sequence (1 to 3).
     private int currentPipeStep = 1;
+
+    [Header("Interaction Keys (can be remapped)")]
+    [SerializeField] private KeyCode interactKey = KeyCode.E;
+    [SerializeField] private KeyCode alternativeInteractKey = KeyCode.Return;
 
     [Header("UI Feedback")]
     [SerializeField] private TMP_Text feedbackText;
@@ -35,8 +40,8 @@ public class PlayerInteraction : MonoBehaviour
     private void Update()
     {
         bool interactionPressed =
-            Input.GetKeyDown(KeyCode.E)
-            || Input.GetKeyDown(KeyCode.Return);
+            Input.GetKeyDown(interactKey)
+            || Input.GetKeyDown(alternativeInteractKey);
 
         // Waste classification
         if (nearbyWasteBin != null && interactionPressed)

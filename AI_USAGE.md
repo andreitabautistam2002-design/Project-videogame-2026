@@ -40,7 +40,7 @@ The full prompts and answers are kept in the chat history; each entry below summ
 - **Generated code:** Single `PlayerController.cs` using `Rigidbody2D.velocity` (the `main` version used
   `linearVelocity`, which only exists in Unity 6), a ground check with an error message if it is missing,
   jump keys that can be changed in the Inspector, null-safe Animator, footsteps and jump sound.
-- **Human modification:** The scene stored Jump Force = 7, which overrode the script default, so the player could not reach the first platform; changed it to 11.5 in the Inspector. Ground Layer set to "Ground".
+- **Human modification:** The scene stored Jump Force = 7, which overrode the script default, so the player could not reach the first platform; tuned it in the Inspector until it worked (final value 9). Ground Layer set to "Ground".
 - **Verification metric:** (1) 0 Console errors. (2) The player reaches the first platform in 3 of 3 jumps.
   (3) The player cannot move during the introduction and can move afterwards.
   Result: (1) 0 errors after re-adding a file lost during copying. (2) The player reached the first platform after the Jump Force change. (3) Introduction lock: [verify in the build and write the result].

@@ -210,6 +210,9 @@ public class PlayerInteraction : MonoBehaviour
     // Shows a message on screen with the given color.
     private void ShowFeedback(string message, Color color)
     {
+        // Also announce the message to screen readers (WebGL builds).
+        ScreenReaderAnnouncer.Announce(message);
+
         if (feedbackText != null)
         {
             feedbackText.text = message;

@@ -67,6 +67,19 @@ public class IntroductionManager : MonoBehaviour
         ShowMessage();
     }
 
+    private void Update()
+    {
+        // Keyboard-only players (and screen reader users) can advance with Enter or Space.
+        if (introductionPanel != null
+            && introductionPanel.activeSelf
+            && (Input.GetKeyDown(KeyCode.Return)
+                || Input.GetKeyDown(KeyCode.KeypadEnter)
+                || Input.GetKeyDown(KeyCode.Space)))
+        {
+            ShowNextMessage();
+        }
+    }
+
     private void OnDestroy()
     {
         // Remove the listener so the button does not keep a reference to this object.
@@ -90,6 +103,12 @@ public class IntroductionManager : MonoBehaviour
                 playerController.SetControlsEnabled(true);
             }
 
+            ScreenReaderAnnouncer.Announce(
+                "Introduction finished. Move with A and D or the arrow keys, jump with Space, "
+                    + "interact with E or Enter. Sort the waste in the white and green bins, "
+                    + "repair the pipe in three steps, and plant the tree. Avoid the spikes."
+            );
+
             return;
         }
 
@@ -101,6 +120,11 @@ public class IntroductionManager : MonoBehaviour
     {
         titleText.text = titles[currentMessage];
         messageText.text = messages[currentMessage];
+
+        // Announce the introduction text to screen readers and explain how to continue.
+        ScreenReaderAnnouncer.Announce(
+            titles[currentMessage] + ". " + messages[currentMessage] + " Press Enter to continue."
+        );
 
         TMP_Text buttonText = nextButton.GetComponentInChildren<TMP_Text>();
 

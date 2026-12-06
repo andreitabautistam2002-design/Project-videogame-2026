@@ -122,6 +122,13 @@ public class GameManager : MonoBehaviour
         {
             TriggerVictory();
         }
+        else
+        {
+            // Screen readers cannot see the progress bar, so announce the value.
+            ScreenReaderAnnouncer.Announce(
+                "Sustainability progress: " + Mathf.RoundToInt(sustainabilityScore) + " percent."
+            );
+        }
     }
 
     /// <summary>
@@ -143,6 +150,13 @@ public class GameManager : MonoBehaviour
         if (playerEnergy <= 0)
         {
             TriggerGameOver();
+        }
+        else
+        {
+            // Screen readers cannot see the energy bolts, so announce what is left.
+            ScreenReaderAnnouncer.Announce(
+                "Ouch! Energy left: " + playerEnergy + " of " + MaxEnergy + "."
+            );
         }
     }
 
@@ -188,6 +202,9 @@ public class GameManager : MonoBehaviour
     // Shows a message on screen using the configured TextMeshPro label.
     private void ShowStatus(string message, Color32 color)
     {
+        // Also announce the message to screen readers (WebGL builds).
+        ScreenReaderAnnouncer.Announce(message);
+
         if (statusText == null)
         {
             return;

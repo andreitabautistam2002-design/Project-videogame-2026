@@ -1,17 +1,23 @@
 using UnityEngine;
 using TMPro;
 
+/// <summary>
+/// Lets the player interact with nearby objects (waste bins, pipes and planting spots)
+/// by pressing E or Enter, and shows feedback messages on screen.
+/// </summary>
 public class PlayerInteraction : MonoBehaviour
 {
     private WasteBin nearbyWasteBin;
     private PipeRepair nearbyPipe;
     private TreePlanting nearbyTree;
 
+    // Current step of the pipe repair sequence (1 to 3).
     private int currentPipeStep = 1;
 
     [Header("UI Feedback")]
     [SerializeField] private TMP_Text feedbackText;
 
+    // Message colors. Dark tones are used so the text stays readable on the light sky.
     private readonly Color32 plasticColor = new Color32(70, 70, 70, 255);
     private readonly Color32 organicColor = new Color32(46, 125, 50, 255);
     private readonly Color32 treeColor = new Color32(46, 125, 50, 255);
@@ -42,7 +48,7 @@ public class PlayerInteraction : MonoBehaviour
                 if (!HasGameEnded())
                 {
                     ShowFeedback(
-                        "¡Residuo aprovechable clasificado correctamente!",
+                        "Recyclable waste sorted correctly!",
                         plasticColor
                     );
                 }
@@ -54,7 +60,7 @@ public class PlayerInteraction : MonoBehaviour
                 if (!HasGameEnded())
                 {
                     ShowFeedback(
-                        "¡Residuo orgánico clasificado correctamente!",
+                        "Organic waste sorted correctly!",
                         organicColor
                     );
                 }
@@ -62,7 +68,7 @@ public class PlayerInteraction : MonoBehaviour
             else
             {
                 ShowFeedback(
-                    "¡Contenedor no reconocido!",
+                    "Unrecognized bin!",
                     errorColor
                 );
             }
@@ -84,7 +90,7 @@ public class PlayerInteraction : MonoBehaviour
                 if (!stepCompleted)
                 {
                     ShowFeedback(
-                        "¡Orden incorrecto! Intenta nuevamente.",
+                        "Wrong order! Try again.",
                         errorColor
                     );
 
@@ -95,7 +101,7 @@ public class PlayerInteraction : MonoBehaviour
                     if (currentPipeStep == 3)
                     {
                         ShowFeedback(
-                            "¡Fuga reparada por completo!",
+                            "Leak fully repaired!",
                             pipeColor
                         );
 
@@ -104,7 +110,7 @@ public class PlayerInteraction : MonoBehaviour
                     else
                     {
                         ShowFeedback(
-                            "¡Paso " + currentPipeStep + " completado!",
+                            "Step " + currentPipeStep + " completed!",
                             pipeColor
                         );
 
@@ -115,7 +121,7 @@ public class PlayerInteraction : MonoBehaviour
             else
             {
                 ShowFeedback(
-                    "¡La fuga ya está reparada!",
+                    "The leak is already repaired!",
                     pipeColor
                 );
             }
@@ -132,13 +138,14 @@ public class PlayerInteraction : MonoBehaviour
             if (!HasGameEnded())
             {
                 ShowFeedback(
-                    "¡Árbol plantado correctamente!",
+                    "Tree planted successfully!",
                     treeColor
                 );
             }
         }
     }
 
+    /// <summary>Returns true once the sustainability goal has been reached (victory).</summary>
     private bool HasGameEnded()
     {
         return GameManager.Instance != null
@@ -195,6 +202,7 @@ public class PlayerInteraction : MonoBehaviour
         }
     }
 
+    // Shows a message on screen with the given color.
     private void ShowFeedback(string message, Color color)
     {
         if (feedbackText != null)

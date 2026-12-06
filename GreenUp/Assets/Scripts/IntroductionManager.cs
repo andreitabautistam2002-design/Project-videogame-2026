@@ -1,8 +1,11 @@
-﻿
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+/// <summary>
+/// Shows the introduction panel at the start of the level, one message at a time,
+/// and keeps the player frozen until the introduction is finished.
+/// </summary>
 public class IntroductionManager : MonoBehaviour
 {
     [Header("Introduction UI")]
@@ -14,28 +17,46 @@ public class IntroductionManager : MonoBehaviour
     [Header("Player")]
     [SerializeField] private PlayerController playerController;
 
+    // Stays true after the first play, so restarting the level (R key) skips the introduction.
+    private static bool introductionAlreadyShown = false;
+
     private int currentMessage = 0;
 
     private readonly string[] titles =
     {
-        "¡Bienvenido a GreenUp!",
-        "Situación del entorno",
-        "Tu misión",
-        "Preparación"
+        "Welcome to GreenUp!",
+        "State of the Environment",
+        "Your Mission",
+        "Get Ready"
     };
 
     private readonly string[] messages =
     {
-        "Hoy tienes una misión muy importante: ayudar a recuperar el medio ambiente.",
-        "Nuestro entorno necesita ayuda. Hay residuos por clasificar, fugas de agua que reparar y espacios donde podemos plantar nuevos árboles.",
-        "Para recuperar este lugar, debes clasificar todos los residuos, reparar todas las fugas de agua y plantar todos los árboles del nivel.",
-        "Explora el entorno, observa los elementos que te rodean y completa cada misión. ¡Cada acción cuenta!"
+        "Today you have a very important mission: help restore the environment.",
+        "Our environment needs help. There is waste to sort, water leaks to repair, and spaces where new trees can be planted.",
+        "To restore this place, you must sort all the waste, repair all the water leaks, and plant all the trees in the level.",
+        "Explore your surroundings, look at the objects around you, and complete each mission. Every action counts!"
     };
 
     private void Start()
     {
+        if (introductionAlreadyShown)
+        {
+            // Restarted level: hide the introduction and let the player move right away.
+            introductionPanel.SetActive(false);
+
+            if (playerController != null)
+            {
+                playerController.SetControlsEnabled(true);
+            }
+
+            return;
+        }
+
+        introductionAlreadyShown = true;
         currentMessage = 0;
 
+        // Freeze the player while the introduction is on screen.
         if (playerController != null)
         {
             playerController.SetControlsEnabled(false);
@@ -46,6 +67,16 @@ public class IntroductionManager : MonoBehaviour
         ShowMessage();
     }
 
+    private void OnDestroy()
+    {
+        // Remove the listener so the button does not keep a reference to this object.
+        if (nextButton != null)
+        {
+            nextButton.onClick.RemoveListener(ShowNextMessage);
+        }
+    }
+
+    /// <summary>Moves to the next message, or closes the panel and unfreezes the player at the end.</summary>
     private void ShowNextMessage()
     {
         currentMessage++;
@@ -65,6 +96,7 @@ public class IntroductionManager : MonoBehaviour
         ShowMessage();
     }
 
+    // Updates the title, the message and the button label for the current step.
     private void ShowMessage()
     {
         titleText.text = titles[currentMessage];
@@ -75,16 +107,8 @@ public class IntroductionManager : MonoBehaviour
         if (buttonText != null)
         {
             buttonText.text = currentMessage == messages.Length - 1
-                ? "¡Comenzar!"
-                : "Siguiente →";
-        }
-    }
-
-    private void OnDestroy()
-    {
-        if (nextButton != null)
-        {
-            nextButton.onClick.RemoveListener(ShowNextMessage);
+                ? "Start!"
+                : "Next >";
         }
     }
 }

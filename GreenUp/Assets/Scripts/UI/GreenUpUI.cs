@@ -1,87 +1,92 @@
-//GreenUp UI Controller
-//Updates the energy indicators ans sustainability bar.
-
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+/// <summary>
+/// Updates the HUD: the three energy bolts and the sustainability bar with its percentage.
+/// It reads the values from the GameManager and refreshes the UI only when they change.
+/// </summary>
 public class GreenUpUI : MonoBehaviour
 {
-  [Header("Energy UI")]
-  [SerializeField] private Image[] energyBolts =new Image[3];
+    [Header("Energy UI")]
+    [Tooltip("Exactly three images, one for each unit of player energy.")]
+    [SerializeField] private Image[] energyBolts = new Image[3];
 
-  [SerializeField] private Color activeBoltColor = Color.white;
-  [SerializeField] private Color inactiveBoltColor = new Color(0.45f, 0.45f, 0.45f,1f);
+    [SerializeField] private Color activeBoltColor = Color.white;
+    [SerializeField] private Color inactiveBoltColor = new Color(0.45f, 0.45f, 0.45f, 1f);
 
-  [Header("Sustainability UI")]
-  [SerializeField] private Image sustainabilityFill;
-  [SerializeField] private TMP_Text sustainabilityText;
+    [Header("Sustainability UI")]
+    [Tooltip("Image (Filled type) that shows the sustainability progress.")]
+    [SerializeField] private Image sustainabilityFill;
 
-  private int lastEnergy=-1;
-  private float lastSustainability=-1f;
+    [Tooltip("Text that shows the sustainability percentage.")]
+    [SerializeField] private TMP_Text sustainabilityText;
 
-  private void Update()
+    // Last values shown, used to avoid updating the UI every frame.
+    private int lastEnergy = -1;
+    private float lastSustainability = -1f;
+
+    private void Update()
     {
-    GameManager gameManager = GameManager.Instance;
-    
-    if (gameManager ==null)
-      {
-      return;}
+        GameManager gameManager = GameManager.Instance;
 
-      //Read and limit the current game values. 
-      int currentEnergy = Mathf.Clamp(gameManager.playerEnergy,0,3);
-      float currentSustainability = Mathf.Clamp(
-        gameManager.sustainabilityScore,0f,100f
-      );
-
-      //Update energy UI only when the value changes.
-      if (currentEnergy != lastEnergy)
+        if (gameManager == null)
         {
-        UpdateEnergyUI(currentEnergy);
-        lastEnergy = currentEnergy;
+            return;
         }
 
-        //Update sustainability UI only when the value changes. 
-        if(!Mathf.Approximately(currentSustainability, lastSustainability))
+        // Read and limit the current game values.
+        int currentEnergy = Mathf.Clamp(gameManager.playerEnergy, 0, 3);
+        float currentSustainability = Mathf.Clamp(
+            gameManager.sustainabilityScore, 0f, 100f
+        );
+
+        // Update the energy UI only when the value changes.
+        if (currentEnergy != lastEnergy)
         {
-          UpdateSustainabilityUI(currentSustainability);
-          lastSustainability=currentSustainability;
+            UpdateEnergyUI(currentEnergy);
+            lastEnergy = currentEnergy;
         }
 
-      }
-
-      private void UpdateEnergyUI(int energy)
-      {
-        if (energyBolts == null || energyBolts.Length !=3)
+        // Update the sustainability UI only when the value changes.
+        if (!Mathf.Approximately(currentSustainability, lastSustainability))
         {
-          Debug.LogWarning("GreenUPUI: Assing exactly three energy indicators.");
-          return;
+            UpdateSustainabilityUI(currentSustainability);
+            lastSustainability = currentSustainability;
         }
-        
-        for(int i=0; i < energyBolts.Length; i++)
-        {
-          if(energyBolts[i] !=null)
-          {
-            energyBolts[i].color = i < energy
-              ? activeBoltColor
-              : inactiveBoltColor;
-          }
-        }
-      }
-
-  //Update the sustainability bar and percentage text. 
-  private void UpdateSustainabilityUI(float sustainability)
-    {
-      if (sustainabilityFill !=null)
-      {
-        sustainabilityFill.fillAmount = sustainability / 100f; 
-      }
-
-      if (sustainabilityText !=null)
-      {
-        sustainabilityText.text = Mathf.RoundToInt(sustainability) + "%";
-      }
-      
     }
-  
+
+    // Colors the bolts: the first "energy" bolts are active, the rest are dimmed.
+    private void UpdateEnergyUI(int energy)
+    {
+        if (energyBolts == null || energyBolts.Length != 3)
+        {
+            Debug.LogWarning("GreenUpUI: assign exactly three energy indicators.");
+            return;
+        }
+
+        for (int i = 0; i < energyBolts.Length; i++)
+        {
+            if (energyBolts[i] != null)
+            {
+                energyBolts[i].color = i < energy
+                    ? activeBoltColor
+                    : inactiveBoltColor;
+            }
+        }
+    }
+
+    // Updates the sustainability bar and the percentage text.
+    private void UpdateSustainabilityUI(float sustainability)
+    {
+        if (sustainabilityFill != null)
+        {
+            sustainabilityFill.fillAmount = sustainability / 100f;
+        }
+
+        if (sustainabilityText != null)
+        {
+            sustainabilityText.text = Mathf.RoundToInt(sustainability) + "%";
+        }
+    }
 }

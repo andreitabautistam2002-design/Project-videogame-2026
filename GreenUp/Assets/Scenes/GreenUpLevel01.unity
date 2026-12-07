@@ -132,7 +132,8 @@ GameObject:
   m_Component:
   - component: {fileID: 40362124}
   - component: {fileID: 40362125}
-  m_Layer: 0
+  - component: {fileID: 40362126}
+  m_Layer: 3
   m_Name: Platform01 (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -206,6 +207,51 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!61 &40362126
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 40362123}
+  m_Enabled: 1
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 4.19, y: 1.11}
+    newSize: {x: 4.19, y: 1.11}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  serializedVersion: 2
+  m_Size: {x: 4.19, y: 1.11}
+  m_EdgeRadius: 0
 --- !u!1 &107450821
 GameObject:
   m_ObjectHideFlags: 0
@@ -1061,6 +1107,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   interactKey: 101
   alternativeInteractKey: 13
+  dropKey: 113
   feedbackText: {fileID: 1017851525}
 --- !u!95 &484354830
 Animator:
@@ -2182,6 +2229,8 @@ MonoBehaviour:
   statusAudio: {fileID: 0}
   victorySound: {fileID: 8300000, guid: 99af26892f496de45b7829aea11ab420, type: 3}
   gameOverSound: {fileID: 8300000, guid: 49b02cfb2241b7646ba271c308a92e7d, type: 3}
+  timeLimitSeconds: 180
+  timerToggleKey: 116
   restartKey: 114
 --- !u!4 &580627379
 Transform:
@@ -2364,6 +2413,272 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1 &701535853
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 701535854}
+  - component: {fileID: 701535855}
+  - component: {fileID: 701535856}
+  m_Layer: 0
+  m_Name: WasteSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &701535854
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 701535853}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1917488337}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &701535855
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 701535853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9834bb4ed157e034895ef720020d6ae6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  items:
+  - itemName: plastic bottle
+    wasteType: Plastic
+    xPosition: 1.8
+    sprite: {fileID: 21300000, guid: 38b04ab274982a3468adca992ae0a0c1, type: 3}
+  - itemName: banana peel
+    wasteType: Organic
+    xPosition: 3.2
+    sprite: {fileID: 21300000, guid: 62398596ca5189c49ad5254a71a7c982, type: 3}
+  - itemName: glass bottle
+    wasteType: Plastic
+    xPosition: 11.5
+    sprite: {fileID: 21300000, guid: 468bd85c1b6c1b24f85000ba50434b0e, type: 3}
+  - itemName: fish bone
+    wasteType: Organic
+    xPosition: 12.8
+    sprite: {fileID: 21300000, guid: bb60c9cbe6a6cea41add9fa08859d6a7, type: 3}
+  - itemName: cardboard box
+    wasteType: Plastic
+    xPosition: 16.5
+    sprite: {fileID: 21300000, guid: 1c1690c2248b6664e9f833e185013803, type: 3}
+  - itemName: plastic cup
+    wasteType: Plastic
+    xPosition: 18.2
+    sprite: {fileID: 21300000, guid: e7f22835dc41fd345ae09bd745385892, type: 3}
+  - itemName: sapling
+    wasteType: Sapling
+    xPosition: 19.6
+    sprite: {fileID: 21300000, guid: 2df5ab457ee0b1b4b9348c98c2be7df5, type: 3}
+  - itemName: water
+    wasteType: Water
+    xPosition: 25.2
+    sprite: {fileID: 21300000, guid: 8a8d7abdb1f0b7c4898648ef6b853e29, type: 3}
+  itemHeight: 0.8
+  pickupRadius: 0.7
+--- !u!114 &701535856
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 701535853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2812e0e653a0b6d4ab80f174b2188fa5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  entries:
+  - label: street lamp
+    damaged: {fileID: 21300000, guid: 0c4861fae394efa4498f22adc2b7b128, type: 3}
+    restored: {fileID: 0}
+    x: -7.8
+    height: 3.4
+    restoreAtPercent: 101
+    hideWhenRestored: 0
+    sortingOrder: 1
+    damagedPath: Assets/Art/Streetlamp.png
+    restoredPath: 
+  - label: dead tree
+    damaged: {fileID: 21300000, guid: c7b7d8ba61e1f6d4ab999c40c8f09fd1, type: 3}
+    restored: {fileID: 21300000, guid: 2a4b31731190b0142a8395fb4c6fcdb4, type: 3}
+    x: -6.4
+    height: 3.2
+    restoreAtPercent: 25
+    hideWhenRestored: 0
+    sortingOrder: 1
+    damagedPath: Assets/Art/DeadTree01.png
+    restoredPath: Assets/Art/Tree01.png
+  - label: dead flowers
+    damaged: {fileID: 21300000, guid: 0bbab53552c804144a74baaaafa4edb2, type: 3}
+    restored: {fileID: 21300000, guid: 13fcce2149d453a4392d8caa1128b5cd, type: 3}
+    x: -0.6
+    height: 0.7
+    restoreAtPercent: 25
+    hideWhenRestored: 0
+    sortingOrder: 1
+    damagedPath: Assets/Art/DeadFlowers.png
+    restoredPath: Assets/Art/Flowers.png
+  - label: house
+    damaged: {fileID: 21300000, guid: c2b95044855b23642b46c381a21c7017, type: 3}
+    restored: {fileID: 0}
+    x: 11.6
+    height: 3.2
+    restoreAtPercent: 101
+    hideWhenRestored: 0
+    sortingOrder: -5
+    damagedPath: Assets/Art/HouseSmall01.png
+    restoredPath: 
+  - label: warning sign
+    damaged: {fileID: 21300000, guid: 559743641f80fdf478c79d5522d2f6db, type: 3}
+    restored: {fileID: 0}
+    x: 7.9
+    height: 1.4
+    restoreAtPercent: 101
+    hideWhenRestored: 0
+    sortingOrder: 1
+    damagedPath: Assets/Art/Sign01.png
+    restoredPath: 
+  - label: warning sign
+    damaged: {fileID: 21300000, guid: 559743641f80fdf478c79d5522d2f6db, type: 3}
+    restored: {fileID: 0}
+    x: 13.4
+    height: 1.4
+    restoreAtPercent: 101
+    hideWhenRestored: 0
+    sortingOrder: 1
+    damagedPath: Assets/Art/Sign01.png
+    restoredPath: 
+  - label: bush
+    damaged: {fileID: 21300000, guid: 6f418824ceb9e924991c316edabef00f, type: 3}
+    restored: {fileID: 0}
+    x: 17.4
+    height: 0.9
+    restoreAtPercent: 101
+    hideWhenRestored: 0
+    sortingOrder: 1
+    damagedPath: Assets/Art/Bush01.png
+    restoredPath: 
+  - label: dead tree
+    damaged: {fileID: 21300000, guid: c7b7d8ba61e1f6d4ab999c40c8f09fd1, type: 3}
+    restored: {fileID: 21300000, guid: 78d1f8778302ff741837c34e9e6c5c70, type: 3}
+    x: 15.6
+    height: 3.2
+    restoreAtPercent: 50
+    hideWhenRestored: 0
+    sortingOrder: 1
+    damagedPath: Assets/Art/DeadTree01.png
+    restoredPath: Assets/Art/Tree02.png
+  - label: warning sign
+    damaged: {fileID: 21300000, guid: 559743641f80fdf478c79d5522d2f6db, type: 3}
+    restored: {fileID: 0}
+    x: 21
+    height: 1.4
+    restoreAtPercent: 101
+    hideWhenRestored: 0
+    sortingOrder: 1
+    damagedPath: Assets/Art/Sign01.png
+    restoredPath: 
+  - label: dead flowers
+    damaged: {fileID: 21300000, guid: 0bbab53552c804144a74baaaafa4edb2, type: 3}
+    restored: {fileID: 21300000, guid: 13fcce2149d453a4392d8caa1128b5cd, type: 3}
+    x: 21.8
+    height: 0.7
+    restoreAtPercent: 50
+    hideWhenRestored: 0
+    sortingOrder: 1
+    damagedPath: Assets/Art/DeadFlowers.png
+    restoredPath: Assets/Art/Flowers.png
+  - label: shop
+    damaged: {fileID: 21300000, guid: cbaa922d1f5e35f479fab7d0afbfb29a, type: 3}
+    restored: {fileID: 0}
+    x: 25.4
+    height: 3.6
+    restoreAtPercent: 101
+    hideWhenRestored: 0
+    sortingOrder: -5
+    damagedPath: Assets/Art/BuildingShop01.png
+    restoredPath: 
+  - label: dead tree
+    damaged: {fileID: 21300000, guid: c7b7d8ba61e1f6d4ab999c40c8f09fd1, type: 3}
+    restored: {fileID: 21300000, guid: 78d1f8778302ff741837c34e9e6c5c70, type: 3}
+    x: 32.5
+    height: 3.2
+    restoreAtPercent: 75
+    hideWhenRestored: 0
+    sortingOrder: 1
+    damagedPath: Assets/Art/DeadTree01.png
+    restoredPath: Assets/Art/Tree02.png
+  - label: bush
+    damaged: {fileID: 21300000, guid: 1260b09468c07db4a801513cce566182, type: 3}
+    restored: {fileID: 0}
+    x: 33.8
+    height: 0.9
+    restoreAtPercent: 101
+    hideWhenRestored: 0
+    sortingOrder: 1
+    damagedPath: Assets/Art/Bush02.png
+    restoredPath: 
+  - label: dead flowers
+    damaged: {fileID: 21300000, guid: 0bbab53552c804144a74baaaafa4edb2, type: 3}
+    restored: {fileID: 21300000, guid: 13fcce2149d453a4392d8caa1128b5cd, type: 3}
+    x: 35.2
+    height: 0.7
+    restoreAtPercent: 75
+    hideWhenRestored: 0
+    sortingOrder: 1
+    damagedPath: Assets/Art/DeadFlowers.png
+    restoredPath: Assets/Art/Flowers.png
+  - label: house
+    damaged: {fileID: 21300000, guid: 92a9114c4e77e52469332724f9aee30e, type: 3}
+    restored: {fileID: 0}
+    x: 40
+    height: 3
+    restoreAtPercent: 101
+    hideWhenRestored: 0
+    sortingOrder: -5
+    damagedPath: Assets/Art/HouseSmall02.png
+    restoredPath: 
+  - label: toxic barrel
+    damaged: {fileID: 21300000, guid: 28af49a4aa37f2a4096b3d8bebc1a626, type: 3}
+    restored: {fileID: 0}
+    x: 45.8
+    height: 1.1
+    restoreAtPercent: 75
+    hideWhenRestored: 1
+    sortingOrder: 1
+    damagedPath: Assets/Art/HazardToxicBarrel.png
+    restoredPath: 
+  - label: dead tree
+    damaged: {fileID: 21300000, guid: c7b7d8ba61e1f6d4ab999c40c8f09fd1, type: 3}
+    restored: {fileID: 21300000, guid: 2a4b31731190b0142a8395fb4c6fcdb4, type: 3}
+    x: 46.6
+    height: 3.2
+    restoreAtPercent: 100
+    hideWhenRestored: 0
+    sortingOrder: 1
+    damagedPath: Assets/Art/DeadTree01.png
+    restoredPath: Assets/Art/Tree01.png
+  youngPlantSprite: {fileID: 21300000, guid: 0f943796491c73c4095807a7a9a53fc1, type: 3}
+  grownTreeSprite: {fileID: 21300000, guid: b653b19aac947704e955150fffdd9e2d, type: 3}
+  valveSprite: {fileID: 21300000, guid: 8a8d7abdb1f0b7c4898648ef6b853e29, type: 3}
 --- !u!1 &748877019
 GameObject:
   m_ObjectHideFlags: 0
@@ -6532,6 +6847,7 @@ Transform:
   - {fileID: 1777376572}
   - {fileID: 302639718}
   - {fileID: 1630220227}
+  - {fileID: 701535854}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1952642980
@@ -6678,7 +6994,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2016204251}
   - component: {fileID: 2016204252}
-  m_Layer: 0
+  - component: {fileID: 2016204253}
+  m_Layer: 3
   m_Name: Platform01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6752,6 +7069,51 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!61 &2016204253
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2016204250}
+  m_Enabled: 1
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_UsedByComposite: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 4.19, y: 1.11}
+    newSize: {x: 4.19, y: 1.11}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  serializedVersion: 2
+  m_Size: {x: 4.19, y: 1.11}
+  m_EdgeRadius: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

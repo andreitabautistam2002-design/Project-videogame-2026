@@ -32,9 +32,29 @@ public class GameManager : MonoBehaviour
     [SerializeField] private AudioClip victorySound;
     [SerializeField] private AudioClip gameOverSound;
 
+    [Header("Time Challenge")]
+    [Tooltip("Seconds the player has to finish the level once the introduction is over.")]
+    [SerializeField] private float timeLimitSeconds = 180f;
+
+    [Tooltip("Key that turns the countdown off or on (accessibility option, WCAG 2.2.1).")]
+    [SerializeField] private KeyCode timerToggleKey = KeyCode.T;
+
     [Header("Restart Settings")]
     [Tooltip("Key that restarts the level once the game has ended.")]
     [SerializeField] private KeyCode restartKey = KeyCode.R;
+
+    // Countdown state: the timer starts when the introduction ends.
+    private float timeRemaining;
+    private bool timerRunning = false;
+    private bool timerEnabled = true;
+    private TMP_Text timerText;
+
+    // Points shown in the top-right corner. Correct actions add points, mistakes remove some.
+    private int points = 0;
+    private TMP_Text pointsText;
+
+    /// <summary>Current points of the player (never below 0).</summary>
+    public int Points => points;
 
     // True once the player has won or lost; blocks any further score or damage changes.
     private bool gameEnded = false;
@@ -73,10 +93,98 @@ public class GameManager : MonoBehaviour
         // Start every run with a clean state and no leftover message.
         playerEnergy = MaxEnergy;
         sustainabilityScore = 0f;
+        timeRemaining = timeLimitSeconds;
 
         if (statusText != null)
         {
             statusText.text = string.Empty;
+        }
+    }
+
+    // Creates the points label under the sustainability percentage, on the existing Canvas.
+    private void Start()
+    {
+        Canvas canvas = FindObjectOfType<Canvas>();
+
+        if (canvas == null)
+        {
+            return;
+        }
+
+        pointsText = CreateLabel(canvas, "PointsText", -140f);
+        timerText = CreateLabel(canvas, "TimerText", -190f);
+        RefreshPointsText();
+        RefreshTimerText();
+    }
+
+    // Creates a right-aligned text label under the sustainability bar.
+    private static TMP_Text CreateLabel(Canvas canvas, string objectName, float y)
+    {
+        GameObject labelObject = new GameObject(objectName);
+        labelObject.transform.SetParent(canvas.transform, false);
+
+        RectTransform rect = labelObject.AddComponent<RectTransform>();
+        rect.anchorMin = new Vector2(1f, 1f);
+        rect.anchorMax = new Vector2(1f, 1f);
+        rect.pivot = new Vector2(1f, 1f);
+        rect.anchoredPosition = new Vector2(-20f, y);
+        rect.sizeDelta = new Vector2(520f, 50f);
+
+        TextMeshProUGUI label = labelObject.AddComponent<TextMeshProUGUI>();
+        label.alignment = TextAlignmentOptions.TopRight;
+        label.fontSize = 30f;
+        label.fontStyle = FontStyles.Bold;
+        label.raycastTarget = false;
+
+        // Dark teal keeps a contrast of at least 4.5:1 on the sky background.
+        label.color = new Color32(0, 50, 56, 255);
+        return label;
+    }
+
+    /// <summary>Starts the countdown. Called when the introduction ends.</summary>
+    public void StartTimer()
+    {
+        timerRunning = true;
+    }
+
+    private void RefreshTimerText()
+    {
+        if (timerText == null)
+        {
+            return;
+        }
+
+        if (!timerEnabled)
+        {
+            timerText.text = "Timer off (T)";
+            return;
+        }
+
+        int seconds = Mathf.CeilToInt(Mathf.Max(0f, timeRemaining));
+        timerText.text = "Time: " + (seconds / 60) + ":" + (seconds % 60).ToString("00") + " (T = off)";
+    }
+
+    /// <summary>
+    /// Adds (or removes, with a negative value) points. The total never goes below 0
+    /// and changes stop once the level has ended.
+    /// </summary>
+    /// <param name="amount">Points to add, for example 10 for a correctly sorted waste.</param>
+    public void AddPoints(int amount)
+    {
+        if (gameEnded)
+        {
+            return;
+        }
+
+        points = Mathf.Max(0, points + amount);
+        RefreshPointsText();
+    }
+
+    private void RefreshPointsText()
+    {
+        if (pointsText != null)
+        {
+            pointsText.text = "Points: " + points;
         }
     }
 
@@ -91,11 +199,55 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
+        UpdateTimer();
+
         // Allow restarting only after the level has ended.
         if (gameEnded && Input.GetKeyDown(restartKey))
         {
             RestartGame();
         }
+    }
+
+    // Counts down while the level is running and ends it when the time is up.
+    private void UpdateTimer()
+    {
+        if (gameEnded)
+        {
+            return;
+        }
+
+        // Accessibility: the player can turn the time limit off at any moment.
+        if (Input.GetKeyDown(timerToggleKey))
+        {
+            timerEnabled = !timerEnabled;
+            RefreshTimerText();
+            ScreenReaderAnnouncer.Announce(timerEnabled ? "Timer on." : "Timer off.");
+        }
+
+        if (!timerRunning || !timerEnabled)
+        {
+            return;
+        }
+
+        timeRemaining -= Time.deltaTime;
+        RefreshTimerText();
+
+        if (timeRemaining <= 0f)
+        {
+            TriggerTimeOut();
+        }
+    }
+
+    private void TriggerTimeOut()
+    {
+        gameEnded = true;
+
+        ShowStatus(
+            "Time is up! You scored " + points + " points. Press " + restartKey + " to try again.",
+            new Color32(110, 0, 0, 255)
+        );
+
+        PlayStatusSound(gameOverSound);
     }
 
     /// <summary>
@@ -145,6 +297,9 @@ public class GameManager : MonoBehaviour
 
         playerEnergy = Mathf.Clamp(playerEnergy - damage, 0, MaxEnergy);
 
+        // Touching a hazard also costs points.
+        AddPoints(-10);
+
         Debug.Log("Player energy left: " + playerEnergy);
 
         if (playerEnergy <= 0)
@@ -171,14 +326,23 @@ public class GameManager : MonoBehaviour
 
     private void TriggerVictory()
     {
+        // Bonus: 10 points for every energy point the player still has.
+        AddPoints(playerEnergy * 10);
+
+        // Time bonus: one point for every two seconds left (only if the timer was on).
+        if (timerEnabled)
+        {
+            AddPoints(Mathf.RoundToInt(Mathf.Max(0f, timeRemaining) * 0.5f));
+        }
         gameEnded = true;
 
         Debug.Log("LEVEL COMPLETED - Victory!");
 
         ShowStatus(
-            "Level complete! You reached 100% sustainability. Press "
+            "Level complete! You reached 100% sustainability with " + points
+                + " points. Press "
                 + restartKey + " to play again.",
-            new Color32(0, 90, 45, 255)
+            new Color32(0, 60, 30, 255)
         );
 
         PlayStatusSound(victorySound);
@@ -191,9 +355,9 @@ public class GameManager : MonoBehaviour
         Debug.Log("GAME OVER - Player has no energy left.");
 
         ShowStatus(
-            "Out of energy! Take better care of your resources. Press "
+            "Out of energy! You scored " + points + " points. Take better care of your resources. Press "
                 + restartKey + " to try again.",
-            new Color32(150, 0, 0, 255)
+            new Color32(110, 0, 0, 255)
         );
 
         PlayStatusSound(gameOverSound);

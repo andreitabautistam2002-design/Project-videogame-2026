@@ -12,7 +12,7 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Horizontal movement speed in units per second.")]
     [SerializeField] private float moveSpeed = 6f;
 
-    [Tooltip("Vertical speed applied when jumping. Use about 11 or more to reach raised platforms.")]
+    [Tooltip("Vertical speed applied when jumping. The level scene uses 9, enough to reach every platform.")]
     [SerializeField] private float jumpForce = 11.5f;
 
     [Header("Movement Keys (can be remapped)")]

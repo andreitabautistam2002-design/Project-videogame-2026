@@ -2,8 +2,9 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// A planting spot. Planting a tree on the right soil plays a short growth animation
-/// and adds sustainability progress, only once.
+/// A planting spot in two steps: first plant a sapling on the right soil, then water it.
+/// Watering plays a growth animation (sprout, young plant, tree) and adds
+/// sustainability progress, only once.
 /// </summary>
 public class TreePlanting : MonoBehaviour
 {
@@ -21,6 +22,22 @@ public class TreePlanting : MonoBehaviour
     [Tooltip("Seconds the growth animation lasts.")]
     [SerializeField] private float growthDuration = 0.8f;
 
+    // Sprites shown while the plant grows (set by LevelDecorator). Empty = only scale up.
+    private Sprite[] growthStages;
+    private SpriteRenderer plantRenderer;
+
+    /// <summary>True once a sapling has been planted here.</summary>
+    public bool IsPlanted => isPlanted;
+
+    /// <summary>True once the sapling has been watered and is growing.</summary>
+    public bool IsWatered { get; private set; }
+
+    /// <summary>Sets the sprites the plant goes through while it grows.</summary>
+    public void SetGrowthStages(Sprite[] stages)
+    {
+        growthStages = stages;
+    }
+
     // Scale the object had before growing.
     private Vector3 originalScale;
 
@@ -34,6 +51,7 @@ public class TreePlanting : MonoBehaviour
     private void Awake()
     {
         originalScale = transform.localScale;
+        plantRenderer = GetComponentInChildren<SpriteRenderer>();
 
         if (plantingAudio == null)
         {
@@ -63,16 +81,9 @@ public class TreePlanting : MonoBehaviour
         {
             isPlanted = true;
 
-            Debug.Log("Correct plant species selected! Tree planted successfully.");
+            Debug.Log("Sapling planted. It needs water to grow.");
 
             PlaySound(successPlantSound);
-            StartCoroutine(GrowPlant());
-
-            // Add sustainability progress only once after successful planting.
-            if (GameManager.Instance != null)
-            {
-                GameManager.Instance.AddSustainability(25f);
-            }
         }
         else
         {
@@ -82,26 +93,61 @@ public class TreePlanting : MonoBehaviour
         }
     }
 
-    // Smoothly scales the plant from its original size to the grown size.
+    /// <summary>
+    /// Waters the planted sapling: it grows and adds sustainability progress, only once.
+    /// </summary>
+    /// <returns>True if the sapling was watered now.</returns>
+    public bool TryWater()
+    {
+        if (!isPlanted || IsWatered)
+        {
+            return false;
+        }
+
+        IsWatered = true;
+        StartCoroutine(GrowPlant());
+
+        // Add sustainability progress only once, when the tree grows.
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.AddSustainability(20f);
+        }
+
+        return true;
+    }
+
+    // Grows the plant: with stage sprites it changes sprite step by step, otherwise it scales up.
     private IEnumerator GrowPlant()
     {
+        PlaySound(growthSound);
+
+        if (growthStages != null && growthStages.Length > 0 && plantRenderer != null)
+        {
+            float stageTime = growthDuration * 1.5f / growthStages.Length;
+
+            foreach (Sprite stage in growthStages)
+            {
+                // Keep the bottom of the plant on the ground when the sprite changes.
+                float bottom = plantRenderer.bounds.min.y;
+                plantRenderer.sprite = stage;
+                Vector3 position = transform.position;
+                position.y += bottom - plantRenderer.bounds.min.y;
+                transform.position = position;
+
+                yield return new WaitForSeconds(stageTime);
+            }
+
+            yield break;
+        }
+
         Vector3 targetScale = originalScale * growthScale;
         float elapsedTime = 0f;
-
-        PlaySound(growthSound);
 
         while (elapsedTime < growthDuration)
         {
             elapsedTime += Time.deltaTime;
-
             float progress = Mathf.Clamp01(elapsedTime / growthDuration);
-
-            transform.localScale = Vector3.Lerp(
-                originalScale,
-                targetScale,
-                progress
-            );
-
+            transform.localScale = Vector3.Lerp(originalScale, targetScale, progress);
             yield return null;
         }
 
